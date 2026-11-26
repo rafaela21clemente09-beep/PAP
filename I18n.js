@@ -55,6 +55,9 @@ window.I18N = {
     typeNormal: "Normal",
     typeAccessible: "Acessível",
     updated: "Atualizado às {time}",
+    occupancy: "{pct}% ocupado",
+    settings: "Definições",
+    close: "Fechar",
     spotNowFree: "O lugar {id} ficou livre.",
     spotNowOccupied: "O lugar {id} ficou ocupado.",
     footer: "Projeto PAP – Estacionamento Inteligente"
@@ -110,6 +113,9 @@ window.I18N = {
     typeNormal: "Standard",
     typeAccessible: "Accessible",
     updated: "Updated at {time}",
+    occupancy: "{pct}% occupied",
+    settings: "Settings",
+    close: "Close",
     spotNowFree: "Space {id} is now free.",
     spotNowOccupied: "Space {id} is now taken.",
     footer: "PAP project – Smart Parking"

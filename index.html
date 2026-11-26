@@ -2,125 +2,146 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
 <title>Parque Inteligente</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skipLink">Saltar para o conteúdo</a>
 
-<header class="top">
-  <div class="top-inner">
+<!-- Barra de topo -->
+<header class="appbar">
+  <div class="appbar-inner">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">P</span>
       <div>
         <h1 data-i18n="appTitle">Parque Inteligente</h1>
-        <p class="muted small" data-i18n="appSubtitle">Lugares livres em tempo real</p>
+        <p class="brand-sub" data-i18n="appSubtitle">Lugares livres em tempo real</p>
       </div>
     </div>
-    <div class="tools">
-      <div class="field">
-        <label for="lang" data-i18n="language">Idioma</label>
-        <select id="lang"></select>
-      </div>
-      <button type="button" id="btn-size" class="tool" aria-pressed="false" data-i18n="textSize">Letra maior</button>
-      <button type="button" id="btn-contrast" class="tool" aria-pressed="false" data-i18n="contrast">Alto contraste</button>
-      <div id="user-box" class="user-box" hidden>
-        <span class="user-name" id="user-name"></span>
-        <button type="button" id="btn-logout" class="tool" data-i18n="signOut">Sair</button>
-      </div>
-      <button type="button" id="btn-login-open" class="tool primary" hidden data-i18n="signIn">Entrar</button>
-    </div>
+    <button type="button" id="btn-menu" class="icon-btn" aria-expanded="false" aria-controls="menu">
+      <span id="menu-avatar" class="avatar" aria-hidden="true" hidden></span>
+      <svg id="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span class="sr-only" data-i18n="settings">Definições</span>
+    </button>
   </div>
 </header>
+
+<!-- Menu de definições (folha que sobe de baixo) -->
+<div id="menu-backdrop" class="backdrop" hidden></div>
+<div id="menu" class="sheet" role="dialog" aria-modal="true" aria-labelledby="h-menu" hidden>
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="h-menu" data-i18n="settings">Definições</h2>
+    <button type="button" id="btn-menu-close" class="text-btn" data-i18n="close">Fechar</button>
+  </div>
+
+  <div id="user-box" class="user-card" hidden>
+    <span class="avatar big" aria-hidden="true" id="user-initial"></span>
+    <span class="user-name" id="user-name"></span>
+    <button type="button" id="btn-logout" class="outline-btn" data-i18n="signOut">Sair</button>
+  </div>
+  <button type="button" id="btn-login-open" class="primary wide" hidden data-i18n="signIn">Entrar</button>
+
+  <div class="sheet-group">
+    <div class="sheet-row">
+      <label for="lang" data-i18n="language">Idioma</label>
+      <select id="lang"></select>
+    </div>
+    <button type="button" id="btn-size" class="sheet-row switch-row" aria-pressed="false">
+      <span data-i18n="textSize">Letra maior</span><span class="switch" aria-hidden="true"></span>
+    </button>
+    <button type="button" id="btn-contrast" class="sheet-row switch-row" aria-pressed="false">
+      <span data-i18n="contrast">Alto contraste</span><span class="switch" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>
 
 <main id="main">
   <p id="offline" class="banner" role="alert" hidden data-i18n="offline">Sem ligação ao parque. A mostrar os últimos dados.</p>
 
   <!-- Entrar -->
   <section id="view-login" class="login" aria-labelledby="h-login" hidden>
-    <div class="login-card">
-      <h2 id="h-login" data-i18n="loginTitle">Entrar na conta</h2>
-      <p class="muted" data-i18n="loginIntro">Entra para gerir o parque. Os condutores podem ver os lugares livres sem conta.</p>
-      <form id="login-form" novalidate>
-        <div class="form-row">
-          <label for="email" data-i18n="email">Email</label>
-          <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required>
-        </div>
-        <div class="form-row">
-          <label for="password" data-i18n="password">Palavra-passe</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" required>
-        </div>
-        <label class="check small">
-          <input type="checkbox" id="show-pass">
-          <span data-i18n="showPassword">Mostrar palavra-passe</span>
-        </label>
-        <p id="login-error" class="form-error" role="alert" hidden></p>
-        <button type="submit" id="login-submit" class="primary big" data-i18n="signIn">Entrar</button>
-      </form>
-      <button type="button" id="btn-guest" class="link-btn" data-i18n="continueGuest">Continuar sem conta</button>
-      <p id="demo-hint" class="hint small" hidden></p>
-    </div>
+    <h2 id="h-login" data-i18n="loginTitle">Entrar na conta</h2>
+    <p class="muted" data-i18n="loginIntro">Entra para gerir o parque. Os condutores podem ver os lugares livres sem conta.</p>
+    <form id="login-form" class="card" novalidate>
+      <div class="form-row">
+        <label for="email" data-i18n="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required>
+      </div>
+      <div class="form-row">
+        <label for="password" data-i18n="password">Palavra-passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <label class="check small">
+        <input type="checkbox" id="show-pass">
+        <span data-i18n="showPassword">Mostrar palavra-passe</span>
+      </label>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" id="login-submit" class="primary wide big" data-i18n="signIn">Entrar</button>
+    </form>
+    <button type="button" id="btn-guest" class="outline-btn wide big" data-i18n="continueGuest">Continuar sem conta</button>
+    <p id="demo-hint" class="hint small" hidden></p>
   </section>
 
   <!-- Aplicação -->
   <div id="view-app" hidden>
-    <div class="layout">
-      <aside class="side" aria-label="Resumo">
-        <section aria-labelledby="h-entrance" class="entrance">
-          <h2 id="h-entrance" class="sr-only" data-i18n="entranceScreen">Ecrã de entrada</h2>
-          <div class="lcd">
-            <div class="lcd-label" data-i18n="freeSpacesUpper">LUGARES LIVRES</div>
-            <div class="lcd-num"><span id="lcd-free">0</span><span class="lcd-total">/ <span id="lcd-total">0</span></span></div>
-            <div class="lcd-floor" id="lcd-floor"></div>
-          </div>
-        </section>
+    <nav id="nav-floors" class="floors" aria-labelledby="h-floors">
+      <h2 id="h-floors" class="sr-only" data-i18n="floors">Pisos</h2>
+      <div id="floor-tabs" class="chips"></div>
+    </nav>
 
-        <section aria-labelledby="h-summary">
-          <h2 id="h-summary" class="sr-only" data-i18n="summary">Resumo</h2>
-          <div class="cards">
-            <div class="card free"><span class="num" id="n-free">0</span><span data-i18n="free">Livres</span></div>
-            <div class="card occ"><span class="num" id="n-occ">0</span><span data-i18n="occupied">Ocupados</span></div>
-            <div class="card"><span class="num" id="n-total">0</span><span data-i18n="total">Total</span></div>
-          </div>
-        </section>
-
-        <ul class="legend">
-          <li><span class="dot free-dot" aria-hidden="true"></span><span data-i18n="legendFree">Verde: livre</span></li>
-          <li><span class="dot occ-dot" aria-hidden="true"></span><span data-i18n="legendOccupied">Vermelho: ocupada</span></li>
-        </ul>
-
-        <p id="updated" class="muted small" aria-hidden="true"></p>
-      </aside>
-
-      <div class="content">
-        <nav aria-labelledby="h-floors">
-          <h2 id="h-floors" class="sr-only" data-i18n="floors">Pisos</h2>
-          <div id="floor-tabs" class="tabs"></div>
-        </nav>
-
-        <section aria-labelledby="h-plan" class="panel">
-          <div class="panel-head">
-            <h2 id="h-plan" data-i18n="plan">Planta do piso</h2>
-            <div class="seg" role="group" aria-labelledby="h-plan">
-              <button type="button" id="view-plan" aria-pressed="true" data-i18n="viewPlan">Planta</button>
-              <button type="button" id="view-list" aria-pressed="false" data-i18n="viewList">Lista</button>
-            </div>
-          </div>
-          <p id="admin-help" class="admin-help small" hidden data-i18n="adminHelp">Modo administrador: toca numa vaga para mudar o estado.</p>
-          <div id="plan"></div>
-          <div id="list" hidden></div>
-        </section>
+    <section class="hero" aria-labelledby="h-summary">
+      <h2 id="h-summary" class="sr-only" data-i18n="summary">Resumo</h2>
+      <div class="hero-top">
+        <div>
+          <div class="hero-label" data-i18n="freeSpacesUpper">LUGARES LIVRES</div>
+          <div class="hero-num"><span id="lcd-free">0</span><span class="hero-total">/ <span id="lcd-total">0</span></span></div>
+        </div>
+        <div class="hero-mini">
+          <div><span class="mini-num" id="n-occ">0</span><span class="mini-label" data-i18n="occupied">Ocupados</span></div>
+          <div><span class="mini-num" id="n-total">0</span><span class="mini-label" data-i18n="total">Total</span></div>
+        </div>
       </div>
-    </div>
+      <div class="meter" aria-hidden="true"><span id="occ-fill"></span></div>
+      <div class="hero-foot"><span id="occ-pct"></span><span id="updated" aria-hidden="true"></span></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-plan">
+      <div class="panel-head">
+        <h2 id="h-plan">—</h2>
+        <ul class="legend">
+          <li><span class="dot free-dot" aria-hidden="true"></span><span data-i18n="free">Livres</span></li>
+          <li><span class="dot occ-dot" aria-hidden="true"></span><span data-i18n="occupied">Ocupados</span></li>
+        </ul>
+      </div>
+      <p id="admin-help" class="admin-help small" hidden data-i18n="adminHelp">Modo administrador: toca numa vaga para mudar o estado.</p>
+      <div id="plan"></div>
+      <div id="list" hidden></div>
+    </section>
+
+    <footer class="small">
+      <span data-i18n="footer">Projeto PAP – Estacionamento Inteligente</span>
+    </footer>
   </div>
 
   <p id="live" class="sr-only" role="status" aria-live="polite"></p>
 </main>
 
-<footer class="small">
-  <span data-i18n="footer">Projeto PAP – Estacionamento Inteligente</span>
-</footer>
+<!-- Barra inferior: ao alcance do polegar -->
+<nav id="bottom-bar" class="bottom-bar" aria-label="Vista" hidden>
+  <div class="seg" role="group" aria-labelledby="h-plan">
+    <button type="button" id="view-plan" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span data-i18n="viewPlan">Planta</span>
+    </button>
+    <button type="button" id="view-list" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="6" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="4" cy="18" r="1.6"/></svg>
+      <span data-i18n="viewList">Lista</span>
+    </button>
+  </div>
+</nav>
 
 <script src="i18n.js"></script>
 <script src="api.js"></script>

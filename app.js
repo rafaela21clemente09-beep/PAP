@@ -191,7 +191,10 @@
     box.innerHTML = "";
     floors.forEach(function (n) {
       var c = counts(spotsOfFloor(n));
-      var b = el("button", "tab", t("floorFree", { n: n, free: c.free }));
+      var b = el("button", "chip");
+      b.appendChild(el("span", null, t("floorN", { n: n })));
+      b.appendChild(el("span", "badge", String(c.free)));
+      b.setAttribute("aria-label", t("floorFree", { n: n, free: c.free }));
       b.type = "button";
       b.setAttribute("aria-pressed", String(n === state.floor));
       b.addEventListener("click", function () { state.floor = n; render(); });
@@ -201,12 +204,14 @@
 
   function renderSummary(list) {
     var c = counts(list);
-    $("n-free").textContent = c.free;
+    var pct = c.total ? Math.round((c.occ / c.total) * 100) : 0;
     $("n-occ").textContent = c.occ;
     $("n-total").textContent = c.total;
     $("lcd-free").textContent = c.free;
     $("lcd-total").textContent = c.total;
-    $("lcd-floor").textContent = state.floor === null ? "" : t("floorN", { n: state.floor }).toUpperCase();
+    $("occ-fill").style.width = (100 - pct) + "%";
+    $("occ-pct").textContent = t("occupancy", { pct: pct });
+    $("h-plan").textContent = state.floor === null ? "—" : t("floorN", { n: state.floor });
   }
 
   function renderPlan(list) {
@@ -331,18 +336,61 @@
     if (state.user) {
       var role = t(state.user.role === "admin" ? "roleAdmin" : "roleDriver");
       $("user-name").textContent = state.user.name + " · " + role;
+      var initial = (state.user.name || "?").charAt(0).toUpperCase();
+      $("user-initial").textContent = initial;
+      $("menu-avatar").textContent = initial;
       box.hidden = false;
       openBtn.hidden = true;
     } else {
       box.hidden = true;
       openBtn.hidden = !state.guest;
     }
+    $("menu-avatar").hidden = !state.user;
+    $("menu-icon").style.display = state.user ? "none" : "";
+  }
+
+  // ---------- Menu de definições ----------
+  var menuOpen = false;
+
+  function setMenu(open) {
+    menuOpen = open;
+    $("menu").hidden = !open;
+    $("menu-backdrop").hidden = !open;
+    $("btn-menu").setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("menu-open", open);
+    if (open) {
+      $("btn-menu-close").focus();
+    } else {
+      $("btn-menu").focus();
+    }
+  }
+
+  function bindMenu() {
+    $("btn-menu").addEventListener("click", function () { setMenu(!menuOpen); });
+    $("btn-menu-close").addEventListener("click", function () { setMenu(false); });
+    $("menu-backdrop").addEventListener("click", function () { setMenu(false); });
+    document.addEventListener("keydown", function (ev) {
+      if (!menuOpen) { return; }
+      if (ev.key === "Escape") { setMenu(false); return; }
+      if (ev.key !== "Tab") { return; }
+      // Mantém o foco dentro do menu enquanto está aberto
+      var items = Array.prototype.filter.call(
+        $("menu").querySelectorAll("button, select"),
+        function (n) { return n.offsetParent !== null; }
+      );
+      if (!items.length) { return; }
+      var first = items[0], last = items[items.length - 1];
+      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    });
   }
 
   function showScreen() {
     var inApp = !!state.user || state.guest;
     $("view-login").hidden = inApp;
     $("view-app").hidden = !inApp;
+    $("bottom-bar").hidden = !inApp;
+    document.body.classList.toggle("in-app", inApp);
     renderUserBox();
     if (inApp) {
       render();
@@ -443,8 +491,9 @@
       showScreen();
       refresh();
     });
-    $("btn-login-open").addEventListener("click", goLogin);
-    $("btn-logout").addEventListener("click", onLogout);
+    bindMenu();
+    $("btn-login-open").addEventListener("click", function () { setMenu(false); goLogin(); });
+    $("btn-logout").addEventListener("click", function () { setMenu(false); onLogout(); });
 
     showScreen();
     refresh();
