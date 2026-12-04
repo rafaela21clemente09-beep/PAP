@@ -178,3 +178,6 @@ Para o utilizador poder instalar a aplicação no telemóvel ou tablet ("Adicion
 ## English quick start
 
 Put all files in one folder and open `index.html` with the VS Code Live Server extension (or just double-click it). Use the selector at the top to switch language. Demo accounts: `admin@parque.pt` / `demo1234` (can change a space) and `condutor@parque.pt` / `demo1234` (view only); or continue without an account. To use a real database, set `apiBase` in `api.js` to your server; it must provide `POST /auth/login`, `GET /spots` and `PATCH /spots/:id` as described above. The page never talks to the database directly.
+
+
+O Tim é chato!!!!!!!!!!!1
